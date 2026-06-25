@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小朋友的 Vibe Coding 冰雪世界 🍦</title>
+
+  <!-- Google Fonts: Nunito + Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+
+  <!-- React 18 + Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ===== CSS Variables: animal-island-ui tokens overridden with Mixue colors ===== */
+    :root {
+      --mixue-red: #E60012;
+      --mixue-red-light: #ff4444;
+      --mixue-red-dark: #c0111c;
+      --mixue-white: #FFFFFF;
+      --mixue-yellow: #FFD700;
+      --mixue-yellow-soft: #fff3a0;
+      --mixue-bg: #FFF5F5;
+      --mixue-card-bg: rgb(255, 248, 248);
+      --mixue-text: #794f27;
+      --mixue-text-light: #a07b52;
+      --mixue-border: #ffd6d6;
+      --btn-shadow: #c94444;
+      --btn-shadow-dark: #a33333;
+      --pill-radius: 999px;
+      --card-radius: 28px;
+      --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', 'Noto Sans SC', sans-serif;
+      background: linear-gradient(180deg, #FFF5F5 0%, #FFE8E8 50%, #FFF5F5 100%);
+      color: var(--mixue-text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ===== Snowfall Background ===== */
+    .snowflake {
+      position: fixed;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1.2em;
+      pointer-events: none;
+      z-index: 0;
+      animation: snowfall linear infinite;
+      text-shadow: 0 0 4px rgba(230, 0, 18, 0.15);
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.7; }
+      100% {
+        transform: translateY(105vh) translateX(40px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ===== Mascot Float ===== */
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-15px) rotate(2deg); }
+    }
+    .mascot-float {
+      animation: mascotFloat 3s ease-in-out infinite;
+    }
+
+    /* ===== Button Styles ===== */
+    .ai-btn {
+      font-family: 'Nunito', 'Noto Sans SC', sans-serif;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+    .ai-btn-primary {
+      background: var(--mixue-red);
+      color: white;
+      border-radius: var(--pill-radius);
+      padding: 14px 36px;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 0 var(--btn-shadow-dark), 0 8px 16px rgba(230,0,18,0.2);
+      border-bottom: 4px solid var(--btn-shadow-dark);
+    }
+    .ai-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--btn-shadow-dark), 0 12px 20px rgba(230,0,18,0.25);
+    }
+    .ai-btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--btn-shadow-dark), 0 4px 8px rgba(230,0,18,0.15);
+      border-bottom-width: 2px;
+    }
+    .ai-btn-magic {
+      background: linear-gradient(135deg, var(--mixue-red), #ff5555);
+      color: white;
+      border-radius: var(--pill-radius);
+      padding: 16px 40px;
+      font-size: 1.25rem;
+      box-shadow: 0 6px 0 var(--btn-shadow-dark), 0 8px 20px rgba(230,0,18,0.3);
+      border-bottom: 4px solid var(--btn-shadow-dark);
+    }
+    .ai-btn-magic:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 0 var(--btn-shadow-dark), 0 12px 24px rgba(230,0,18,0.35);
+    }
+    .ai-btn-magic:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--btn-shadow-dark);
+    }
+
+    /* ===== Card Styles ===== */
+    .ai-card {
+      background: var(--mixue-card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: 0 4px 12px rgba(230, 0, 18, 0.06), 0 2px 4px rgba(0,0,0,0.03);
+      transition: all 0.3s var(--transition-bounce);
+      border: 3px solid var(--mixue-border);
+      overflow: hidden;
+      position: relative;
+    }
+    .ai-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 28px rgba(230, 0, 18, 0.12), 0 4px 8px rgba(0,0,0,0.04);
+      border-color: var(--mixue-red-light);
+    }
+
+    /* ===== Ribbon Title ===== */
+    .ribbon-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--mixue-red);
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 900;
+      padding: 12px 40px;
+      border-radius: var(--pill-radius);
+      box-shadow: 0 4px 12px rgba(230,0,18,0.2);
+      transform: perspective(400px) rotateX(5deg);
+      position: relative;
+    }
+    .ribbon-title::before,
+    .ribbon-title::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+    .ribbon-title::before { left: 12px; }
+    .ribbon-title::after { right: 12px; }
+
+    /* ===== Collapse / Accordion ===== */
+    .collapse-item {
+      background: var(--mixue-card-bg);
+      border: 3px solid var(--mixue-border);
+      border-radius: 20px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .collapse-item:hover {
+      border-color: var(--mixue-red-light);
+    }
+    .collapse-item.active {
+      border-color: var(--mixue-red);
+      box-shadow: 0 4px 16px rgba(230,0,18,0.1);
+    }
+    .collapse-header {
+      padding: 18px 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--mixue-text);
+      transition: background 0.2s ease;
+    }
+    .collapse-header:hover {
+      background: rgba(230,0,18,0.03);
+    }
+    .collapse-icon {
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+      color: var(--mixue-red);
+    }
+    .collapse-item.active .collapse-icon {
+      transform: rotate(45deg);
+    }
+    .collapse-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      padding: 0 24px;
+    }
+    .collapse-item.active .collapse-body {
+      max-height: 300px;
+      padding: 0 24px 18px;
+    }
+
+    /* ===== Sparkle Animation ===== */
+    @keyframes sparkle {
+      0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1) rotate(180deg); opacity: 1; }
+    }
+    .sparkle-effect {
+      position: absolute;
+      pointer-events: none;
+      animation: sparkle 0.8s ease-out forwards;
+    }
+
+    /* ===== Input Field ===== */
+    .magic-input {
+      width: 100%;
+      padding: 18px 24px;
+      font-size: 1.15rem;
+      font-family: 'Nunito', 'Noto Sans SC', sans-serif;
+      font-weight: 700;
+      border: 4px solid var(--mixue-border);
+      border-radius: 20px;
+      background: white;
+      color: var(--mixue-text);
+      outline: none;
+      transition: all 0.3s ease;
+      box-shadow: inset 0 2px 6px rgba(230,0,18,0.04);
+    }
+    .magic-input:focus {
+      border-color: var(--mixue-red);
+      box-shadow: 0 0 0 4px rgba(230,0,18,0.08), inset 0 2px 6px rgba(230,0,18,0.04);
+    }
+    .magic-input::placeholder {
+      color: #d4a4a4;
+    }
+
+    /* ===== Result Box ===== */
+    .result-box {
+      background: linear-gradient(135deg, #fff8f8, #fff0f0);
+      border: 3px dashed var(--mixue-red-light);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 20px;
+      animation: resultPop 0.5s var(--transition-bounce);
+    }
+    @keyframes resultPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ===== Inspiration Tag ===== */
+    .inspiration-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: white;
+      border: 3px solid var(--mixue-border);
+      border-radius: var(--pill-radius);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--mixue-text);
+      margin: 6px;
+    }
+    .inspiration-tag:hover {
+      background: var(--mixue-red);
+      color: white;
+      border-color: var(--mixue-red);
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 4px 12px rgba(230,0,18,0.2);
+    }
+
+    /* ===== Pattern Card Grid ===== */
+    .pattern-card-icon {
+      font-size: 3rem;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      background: var(--mixue-yellow-soft);
+      border-radius: 50%;
+      border: 3px solid var(--mixue-yellow);
+      transition: transform 0.3s ease;
+    }
+    .ai-card:hover .pattern-card-icon {
+      transform: rotate(-10deg) scale(1.1);
+    }
+
+    /* ===== Hero Title Special ===== */
+    .hero-title {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--mixue-red), #ff5555, var(--mixue-red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 4px 12px rgba(230,0,18,0.08);
+      line-height: 1.3;
+    }
+
+    /* ===== Floating Decoration ===== */
+    .decoration-bubble {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    /* ===== Badge ===== */
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 14px;
+      background: var(--mixue-yellow);
+      color: var(--mixue-text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      border-radius: var(--pill-radius);
+      border: 2px solid var(--mixue-yellow);
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #FFF0F0; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--mixue-red-light);
+      border-radius: 10px;
+    }
+
+    /* ===== Typing Dots ===== */
+    .typing-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--mixue-red);
+      margin: 0 3px;
+      animation: typingBounce 0.6s infinite alternate;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes typingBounce {
+      0% { transform: translateY(0); opacity: 0.5; }
+      100% { transform: translateY(-10px); opacity: 1; }
+    }
+
+    /* ===== Wave Bottom ===== */
+    .wave-divider {
+      width: 100%;
+      height: 60px;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .wave-divider svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ===== Footer ===== */
+    .footer-cute {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--mixue-text-light);
+      font-weight: 700;
+    }
+
+    /* ===== Bounce-in on mount ===== */
+    @keyframes bounceIn {
+      0% { transform: scale(0.3) translateY(40px); opacity: 0; }
+      60% { transform: scale(1.05) translateY(-10px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .bounce-in {
+      animation: bounceIn 0.7s var(--transition-bounce) forwards;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2rem; }
+      .ribbon-title { font-size: 1.15rem; padding: 10px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    /* ========================================================
+       Snowman Mascot SVG (Crowned Snowman — Mixue Style)
+    ======================================================== */
+    const SnowmanMascot = ({ size = 140 }) => (
+      <svg width={size} height={size} viewBox="0 0 200 200" className="mascot-float">
+        {/* Crown */}
+        <g>
+          <path d="M70 35 L70 20 L82 32 L100 12 L118 32 L130 20 L130 35 Z"
+                fill="#FFD700" stroke="#E6B800" strokeWidth="2" strokeLinejoin="round"/>
+          <circle cx="82" cy="32" r="4" fill="#E60012"/>
+          <circle cx="100" cy="14" r="5" fill="#E60012"/>
+          <circle cx="118" cy="32" r="4" fill="#E60012"/>
+        </g>
+        {/* Body (bottom snowball) */}
+        <circle cx="100" cy="140" r="42" fill="white" stroke="#E0E0E0" strokeWidth="2"/>
+        {/* Head (top snowball) */}
+        <circle cx="100" cy="80" r="32" fill="white" stroke="#E0E0E0" strokeWidth="2"/>
+        {/* Left Eye */}
+        <circle cx="88" cy="74" r="5" fill="#333"/>
+        {/* Right Eye */}
+        <circle cx="112" cy="74" r="5" fill="#333"/>
+        {/* Eye Shine */}
+        <circle cx="90" cy="72" r="2" fill="white"/>
+        <circle cx="114" cy="72" r="2" fill="white"/>
+        {/* Carrot Nose */}
+        <path d="M100 80 L100 92 L114 86 Z" fill="#FF6B35" stroke="#E55A2B" strokeWidth="1"/>
+        {/* Smile (dots) */}
+        <circle cx="86" cy="92" r="2.5" fill="#333"/>
+        <circle cx="94" cy="96" r="2.5" fill="#333"/>
+        <circle cx="106" cy="96" r="2.5" fill="#333"/>
+        <circle cx="114" cy="92" r="2.5" fill="#333"/>
+        {/* Blush */}
+        <ellipse cx="78" cy="88" rx="8" ry="5" fill="#FFB0B0" opacity="0.6"/>
+        <ellipse cx="122" cy="88" rx="8" ry="5" fill="#FFB0B0" opacity="0.6"/>
+        {/* Scarf (Mixue Red) */}
+        <path d="M70 105 Q100 118 130 105 L132 114 Q100 128 68 114 Z"
+              fill="#E60012" stroke="#c0111c" strokeWidth="1.5"/>
+        <rect x="128" y="110" width="14" height="28" rx="3" fill="#E60012" stroke="#c0111c" strokeWidth="1.5" transform="rotate(15 135 124)"/>
+        {/* Scarf dots */}
+        <circle cx="82" cy="112" r="2.5" fill="white"/>
+        <circle cx="100" cy="118" r="2.5" fill="white"/>
+        <circle cx="118" cy="112" r="2.5" fill="white"/>
+        {/* Body buttons */}
+        <circle cx="100" cy="128" r="4" fill="#E60012"/>
+        <circle cx="100" cy="144" r="4" fill="#E60012"/>
+        <circle cx="100" cy="160" r="4" fill="#E60012"/>
+        {/* Left Arm */}
+        <line x1="62" y1="135" x2="42" y2="120" stroke="#8B4513" strokeWidth="3" strokeLinecap="round"/>
+        <line x1="42" y1="120" x2="36" y2="112" stroke="#8B4513" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="42" y1="120" x2="34" y2="125" stroke="#8B4513" strokeWidth="2" strokeLinecap="round"/>
+        {/* Right Arm */}
+        <line x1="138" y1="135" x2="158" y2="120" stroke="#8B4513" strokeWidth="3" strokeLinecap="round"/>
+        <line x1="158" y1="120" x2="164" y2="112" stroke="#8B4513" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="158" y1="120" x2="166" y2="125" stroke="#8B4513" strokeWidth="2" strokeLinecap="round"/>
+      </svg>
+    );
+
+    /* ========================================================
+       Snowflake Component
+    ======================================================== */
+    const Snowflakes = ({ count = 18 }) => {
+      const flakes = React.useMemo(() => {
+        const symbols = ['❄', '✦', '❅', '✿', '❆', '🍦', '⭐'];
+        return Array.from({ length: count }, (_, i) => ({
+          id: i,
+          left: Math.random() * 100,
+          delay: Math.random() * 10,
+          duration: 8 + Math.random() * 12,
+          size: 0.6 + Math.random() * 1.4,
+          symbol: symbols[Math.floor(Math.random() * symbols.length)],
+          opacity: 0.3 + Math.random() * 0.5,
+        }));
+      }, [count]);
+
+      return (
+        <>
+          {flakes.map(f => (
+            <div
+              key={f.id}
+              className="snowflake"
+              style={{
+                left: `${f.left}%`,
+                animationDelay: `${f.delay}s`,
+                animationDuration: `${f.duration}s`,
+                fontSize: `${f.size}em`,
+                opacity: f.opacity,
+              }}
+            >
+              {f.symbol}
+            </div>
+          ))}
+        </>
+      );
+    };
+
+    /* ========================================================
+       Reusable Button Component
+    ======================================================== */
+    const Button = ({ children, variant = 'primary', onClick, style: extraStyle, icon }) => {
+      const baseClass = variant === 'magic' ? 'ai-btn-magic' : 'ai-btn-primary';
+      return (
+        <button
+          className={`ai-btn ${baseClass}`}
+          onClick={onClick}
+          style={extraStyle}
+        >
+          {icon && <span style={{ marginRight: 8 }}>{icon}</span>}
+          {children}
+        </button>
+      );
+    };
+
+    /* ========================================================
+       Reusable Card Component
+    ======================================================== */
+    const Card = ({ children, style, className = '' }) => (
+      <div className={`ai-card ${className}`} style={{ padding: 24, ...style }}>
+        {children}
+      </div>
+    );
+
+    /* ========================================================
+       Ribbon Title Component
+    ======================================================== */
+    const RibbonTitle = ({ icon, children }) => (
+      <div style={{ textAlign: 'center', marginBottom: 24 }}>
+        <div className="ribbon-title">
+          {icon && <span style={{ fontSize: '1.3em' }}>{icon}</span>}
+          {children}
+        </div>
+      </div>
+    );
+
+    /* ========================================================
+       Collapse / Accordion Component
+    ======================================================== */
+    const Collapse = ({ items }) => {
+      const [activeIndex, setActiveIndex] = useState(0);
+      return (
+        <div>
+          {items.map((item, idx) => (
+            <div
+              key={idx}
+              className={`collapse-item ${activeIndex === idx ? 'active' : ''}`}
+              onClick={() => setActiveIndex(activeIndex === idx ? -1 : idx)}
+            >
+              <div className="collapse-header">
+                <span><span style={{ marginRight: 10 }}>{item.icon}</span>{item.question}</span>
+                <span className="collapse-icon">＋</span>
+              </div>
+              <div className="collapse-body">
+                <p style={{ lineHeight: 1.7, color: '#946b46' }}>{item.answer}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    /* ========================================================
+       Vibe Coding Demo Component (Interactive!)
+    ======================================================== */
+    const VibeCodingDemo = () => {
+      const [input, setInput] = useState('');
+      const [result, setResult] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [sparkles, setSparkles] = useState([]);
+
+      const inspirations = [
+        { emoji: '🐱', text: '画一只彩虹色的猫' },
+        { emoji: '🚀', text: '做一个太空冒险游戏' },
+        { emoji: '🌙', text: '写一首关于月亮的诗' },
+        { emoji: '🐉', text: '创造一只会喷冰淇淋的龙' },
+        { emoji: '🎮', text: '做一个弹弹球小游戏' },
+        { emoji: '🌈', text: '设计一个彩虹瀑布的网页' },
+      ];
+
+      const magicResponses = {
+        '画一只彩虹色的猫': '🎨 哇！我画好啦！一只超可爱的猫咪，身上有红橙黄绿蓝紫七种颜色的条纹，眼睛像两颗大星星一样闪闪发光！它正在一片棉花糖做的云朵上打盹呢~ 🐱🌈',
+        '做一个太空冒险游戏': '🚀 太酷了！我帮你创建了一个太空游戏！你驾驶一艘火箭飞船，在银河系中躲避陨石，收集星星。每收集10颗星星，飞船就会升级，还能发射彩虹激光！快来试试吧~ ⭐👾',
+        '写一首关于月亮的诗': '🌙 好呀！\n\n月亮是天上的小船，\n载着星星慢慢转。\n它给大地盖上银毯子，\n让小花小草做个甜甜的梦。\n\n月亮月亮你累不累？\n每天晚上都在天上飞。\n其实你不用一个人，\n因为我们都在看着你~ 🌟',
+        '创造一只会喷冰淇淋的龙': '🐉 太有趣了！这只龙叫"雪糕龙"，它的翅膀是薄薄的威化饼，肚子里面装满了草莓味的冰淇淋。每次它打喷嚏，就会喷出一个冰淇淋球！小朋友们最喜欢和它做朋友了~ 🍦✨',
+        '做一个弹弹球小游戏': '🎮 来啦！我帮你做了一个弹弹球游戏！屏幕上有五颜六色的砖块，一个小球蹦蹦跳跳地弹来弹去。你只需要移动鼠标控制下面的挡板，把球弹上去打碎所有砖块就赢了！加油~ 🏓💥',
+        '设计一个彩虹瀑布的网页': '🌈 好漂亮！你的网页做好了！打开后能看到一道彩虹从屏幕顶部流下来，像瀑布一样。水花溅起来变成小星星✨，还能听到流水声。在网页中间写着"你真棒！"五个大字！',
+      };
+
+      const defaultResponses = [
+        '🪄 哇，这个想法太棒了！我已经帮你生成啦！想象一下，你看到的是一个充满色彩和欢乐的世界，完全按照你的想法呈现出来了！继续发挥你的创意吧~ ✨',
+        '🎨 你的想象力真的好丰富！AI 助手已经接收到你的想法，正在帮你把它变成现实！这就是 Vibe Coding 的魔法——说出你的想法，它就能帮你实现！🌈',
+        '🌟 太厉害了！这就是 Vibe Coding 的魅力！你只需要告诉 AI 你想要什么，它就像一个小精灵一样帮你把想法变成真的！继续创造吧~ 🚀',
+        '🍦 叮咚！你的作品完成了！就像变魔术一样，你的想法已经变成了可以看到、可以玩的东西！Vibe Coding 让每个人都能成为创造者！🎉',
+      ];
+
+      const handleCast = () => {
+        if (!input.trim()) return;
+        setLoading(true);
+        setResult(null);
+
+        // Add sparkle effects
+        const newSparkles = Array.from({ length: 8 }, (_, i) => ({
+          id: Date.now() + i,
+          left: Math.random() * 100,
+          top: Math.random() * 100,
+          delay: i * 0.1,
+        }));
+        setSparkles(newSparkles);
+
+        setTimeout(() => {
+          const trimmed = input.trim();
+          let response;
+          // Try exact match first
+          for (const [key, value] of Object.entries(magicResponses)) {
+            if (trimmed.includes(key) || key.includes(trimmed)) {
+              response = value;
+              break;
+            }
+          }
+          if (!response) {
+            response = defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+          }
+          setResult(response);
+          setLoading(false);
+          setTimeout(() => setSparkles([]), 1000);
+        }, 1800);
+      };
+
+      return (
+        <Card style={{ position: 'relative', overflow: 'visible' }}>
+          {/* Sparkle effects */}
+          {sparkles.map(s => (
+            <div
+              key={s.id}
+              className="sparkle-effect"
+              style={{
+                left: `${s.left}%`,
+                top: `${s.top}%`,
+                fontSize: '2rem',
+                animationDelay: `${s.delay}s`,
+              }}
+            >
+              ✨
+            </div>
+          ))}
+
+          <div style={{ textAlign: 'center', marginBottom: 20 }}>
+            <span className="ai-badge" style={{ fontSize: '0.9rem', padding: '6px 18px' }}>
+              🎮 互动体验区
+            </span>
+          </div>
+
+          <h3 style={{ textAlign: 'center', fontSize: '1.5rem', fontWeight: 900, marginBottom: 8, color: 'var(--mixue-text)' }}>
+            🪄 说出你的想法，让魔法发生！
+          </h3>
+          <p style={{ textAlign: 'center', color: 'var(--mixue-text-light)', marginBottom: 20, fontWeight: 700 }}>
+            先试试下面的灵感按钮，或者自己输入一个有趣的想法！
+          </p>
+
+          {/* Inspiration Tags */}
+          <div style={{ textAlign: 'center', marginBottom: 20 }}>
+            {inspirations.map((ins, i) => (
+              <span
+                key={i}
+                className="inspiration-tag"
+                onClick={() => { setInput(ins.text); setResult(null); }}
+              >
+                {ins.emoji} {ins.text}
+              </span>
+            ))}
+          </div>
+
+          {/* Input + Button */}
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 4 }}>
+            <input
+              className="magic-input"
+              placeholder="💡 输入你的奇思妙想... 比如：画一座巧克力城堡"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleCast()}
+              style={{ flex: '1 1 250px' }}
+            />
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: 20 }}>
+            <Button variant="magic" onClick={handleCast} icon="🪄">
+              施放魔法！
+            </Button>
+          </div>
+
+          {/* Loading State */}
+          {loading && (
+            <div style={{ textAlign: 'center', marginTop: 24 }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--mixue-red)' }}>
+                AI 正在施法中
+              </div>
+              <div style={{ marginTop: 8 }}>
+                <span className="typing-dot"></span>
+                <span className="typing-dot"></span>
+                <span className="typing-dot"></span>
+              </div>
+            </div>
+          )}
+
+          {/* Result */}
+          {result && (
+            <div className="result-box">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                <span style={{ fontSize: '1.5rem' }}>🎉</span>
+                <span className="ai-badge" style={{ background: 'var(--mixue-red)', color: 'white', borderColor: 'var(--mixue-red)' }}>
+                  AI 生成了！
+                </span>
+              </div>
+              <p style={{ whiteSpace: 'pre-line', lineHeight: 1.8, fontSize: '1.05rem', fontWeight: 700, color: 'var(--mixue-text)' }}>
+                {result}
+              </p>
+            </div>
+          )}
+        </Card>
+      );
+    };
+
+    /* ========================================================
+       App — Main Page
+    ======================================================== */
+    const App = () => {
+      const patternCards = [
+        { icon: '🎨', title: '画故事', desc: '把你脑子里的故事变成好看的图画！从魔法森林到海底冒险，什么都能画出来~' },
+        { icon: '🎮', title: '做游戏', desc: '不用学复杂的编程，说"做一个弹弹球游戏"，AI 就帮你做了！' },
+        { icon: '🌐', title: '做网页', desc: '给自己的爱好做一个网站——恐龙百科、宠物相册、星际地图都可以！' },
+        { icon: '✍️', title: '写故事诗', desc: '输入"写一首关于猫的诗"，AI 就能帮你创作出超棒的作品！' },
+        { icon: '🎵', title: '编音乐', desc: '说"帮我做一首开心的歌"，就能听到属于你自己的音乐！' },
+        { icon: '🤖', title: '做机器人', desc: '让 AI 帮你写一个会自动回复消息的小机器人，超酷的！' },
+      ];
+
+      const faqItems = [
+        {
+          icon: '🤔',
+          question: 'Vibe Coding 需要会写代码吗？',
+          answer: '完全不需要！Vibe Coding 就像和朋友聊天一样，你用中文说出你的想法，AI 助手就能帮你把想法变成真的。你只需要发挥想象力就够了！',
+        },
+        {
+          icon: '👶',
+          question: '我几岁可以开始学？',
+          answer: '6 岁以上就可以啦！只要你认识字、会打字（或者让爸爸妈妈帮忙打字），就能开始 Vibe Coding 的冒险！不会打字也没关系，有些 AI 还能听懂你说话哦~',
+        },
+        {
+          icon: '🛡️',
+          question: '安全吗？',
+          answer: '很安全！但是记得：不要把自己的名字、电话、家庭住址告诉 AI。在爸爸妈妈的陪同下使用，会更好玩也更安心！',
+        },
+        {
+          icon: '🆓',
+          question: '需要花钱吗？',
+          answer: '有很多免费的 AI 助手可以用！比如豆包、Kimi、通义千问都有免费版本。让爸爸妈妈帮你选一个适合小朋友用的 AI 助手吧~',
+        },
+        {
+          icon: '🚀',
+          question: '学会了能做什么？',
+          answer: '能做的事情太多了！做自己的小游戏、写电子书、给好朋友做一个生日贺卡网页、帮班级做一个活动页面……你就是一个小小创造者！',
+        },
+      ];
+
+      return (
+        <div style={{ position: 'relative', minHeight: '100vh' }}>
+          <Snowflakes count={20} />
+
+          {/* ============ HERO Section ============ */}
+          <section style={{
+            position: 'relative',
+            zIndex: 1,
+            padding: '40px 20px 20px',
+            textAlign: 'center',
+            maxWidth: 800,
+            margin: '0 auto',
+          }}>
+            {/* Decorative bubbles */}
+            <div className="decoration-bubble" style={{ width: 60, height: 60, background: 'var(--mixue-yellow)', top: 20, left: '8%' }} />
+            <div className="decoration-bubble" style={{ width: 40, height: 40, background: 'var(--mixue-red-light)', top: 100, right: '10%' }} />
+            <div className="decoration-bubble" style={{ width: 80, height: 80, background: 'var(--mixue-yellow-soft)', bottom: 40, left: '15%' }} />
+
+            {/* Snowman mascot */}
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
+              <SnowmanMascot size={140} />
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <span className="ai-badge" style={{ fontSize: '0.9rem' }}>
+                ❄️ 蜜雪冰城 × Vibe Coding
+              </span>
+            </div>
+
+            <h1 className="hero-title" style={{ marginBottom: 12 }}>
+              小朋友的 Vibe Coding<br/>冰雪世界
+            </h1>
+            <p style={{
+              fontSize: '1.2rem',
+              fontWeight: 700,
+              color: 'var(--mixue-text-light)',
+              maxWidth: 500,
+              margin: '0 auto 24px',
+              lineHeight: 1.7,
+            }}>
+              🍦 就像画画一样简单 ——<br/>说出你的想法，AI 帮你实现！
+            </p>
+
+            <a href="#demo" style={{ textDecoration: 'none' }}>
+              <Button variant="magic" icon="🚀">开始冒险</Button>
+            </a>
+          </section>
+
+          {/* Wave Divider */}
+          <div className="wave-divider">
+            <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+              <path d="M0,30 C150,60 350,0 600,30 C850,60 1050,0 1200,30 L1200,60 L0,60 Z" fill="rgba(230,0,18,0.04)"/>
+            </svg>
+          </div>
+
+          {/* ============ What is Vibe Coding ============ */}
+          <section style={{ position: 'relative', zIndex: 1, padding: '0 20px 40px', maxWidth: 800, margin: '0 auto' }}>
+            <RibbonTitle icon="📖">什么是 Vibe Coding？</RibbonTitle>
+
+            <Card>
+              <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ flex: '1 1 250px' }}>
+                  <p style={{ fontSize: '1.1rem', lineHeight: 1.8, fontWeight: 700 }}>
+                    <span style={{ color: 'var(--mixue-red)', fontSize: '1.3em' }}>Vibe Coding</span>
+                    <span style={{ color: 'var(--mixue-text)' }}>（氛围编程）</span>
+                    是一种超酷的编程方式！
+                  </p>
+                  <p style={{ marginTop: 12, fontSize: '1.05rem', lineHeight: 1.8, color: 'var(--mixue-text-light)' }}>
+                    以前写程序需要学很多复杂的代码（那些黑屏幕上密密麻麻的英文），现在只需要
+                    <span style={{ background: 'var(--mixue-yellow-soft)', padding: '2px 8px', borderRadius: 8, fontWeight: 900, color: 'var(--mixue-red)' }}>用大白话告诉 AI 你想要什么</span>
+                    ，AI 就能帮你把想法变成真的！
+                  </p>
+                  <p style={{ marginTop: 12, fontSize: '1.05rem', lineHeight: 1.8, fontWeight: 700, color: 'var(--mixue-text)' }}>
+                    就像跟一个超级聪明的好朋友说："帮我画一只猫！" 🐱<br/>
+                    它就真的帮你画出来了！这就是 Vibe Coding！ ✨
+                  </p>
+                </div>
+                <div style={{ flex: '0 0 120px', textAlign: 'center' }}>
+                  <div style={{
+                    fontSize: '4rem',
+                    lineHeight: 1,
+                  }}>🤖💬🎨</div>
+                  <div style={{
+                    marginTop: 8,
+                    fontSize: '0.9rem',
+                    fontWeight: 800,
+                    color: 'var(--mixue-red)',
+                  }}>说话→创造！</div>
+                </div>
+              </div>
+            </Card>
+          </section>
+
+          {/* ============ Interactive Demo Section ============ */}
+          <section id="demo" style={{ position: 'relative', zIndex: 1, padding: '20px 20px 40px', maxWidth: 800, margin: '0 auto' }}>
+            <RibbonTitle icon="🪄">来试试 Vibe Coding 吧！</RibbonTitle>
+            <VibeCodingDemo />
+          </section>
+
+          {/* ============ What You Can Do ============ */}
+          <section style={{ position: 'relative', zIndex: 1, padding: '20px 20px 40px', maxWidth: 900, margin: '0 auto' }}>
+            <RibbonTitle icon="🌟">你可以用 Vibe Coding 做什么？</RibbonTitle>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+              gap: 20,
+            }}>
+              {patternCards.map((card, i) => (
+                <Card key={i} className="bounce-in" style={{ animationDelay: `${i * 0.1}s`, textAlign: 'center', padding: 28 }}>
+                  <div className="pattern-card-icon">{card.icon}</div>
+                  <h3 style={{ fontSize: '1.3rem', fontWeight: 900, marginBottom: 10, color: 'var(--mixue-text)' }}>
+                    {card.title}
+                  </h3>
+                  <p style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--mixue-text-light)' }}>
+                    {card.desc}
+                  </p>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          {/* ============ FAQ Section ============ */}
+          <section style={{ position: 'relative', zIndex: 1, padding: '20px 20px 40px', maxWidth: 800, margin: '0 auto' }}>
+            <RibbonTitle icon="❓">小问题大答案</RibbonTitle>
+            <Collapse items={faqItems} />
+          </section>
+
+          {/* ============ CTA Section ============ */}
+          <section style={{ position: 'relative', zIndex: 1, padding: '20px 20px 60px', textAlign: 'center', maxWidth: 800, margin: '0 auto' }}>
+            <Card style={{ padding: 40, background: 'linear-gradient(135deg, var(--mixue-card-bg), #fff0e8)' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+                <SnowmanMascot size={100} />
+              </div>
+              <h2 style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--mixue-red)', marginBottom: 12 }}>
+                准备好成为小小创造者了吗？
+              </h2>
+              <p style={{ fontSize: '1.1rem', color: 'var(--mixue-text-light)', marginBottom: 28, fontWeight: 700, lineHeight: 1.7 }}>
+                Vibe Coding 的世界大门已经打开！<br/>
+                带上你的想象力，和 AI 一起开始冒险吧！ 🚀
+              </p>
+              <a href="#demo" style={{ textDecoration: 'none' }}>
+                <Button variant="magic" icon="🎉" style={{ fontSize: '1.3rem' }}>
+                  点击开始你的冒险
+                </Button>
+              </a>
+              <p style={{ marginTop: 20, fontSize: '0.85rem', color: 'var(--mixue-text-light)', fontWeight: 700 }}>
+                💡 记得在爸爸妈妈的陪伴下使用 AI 工具哦~
+              </p>
+            </Card>
+          </section>
+
+          {/* ============ Footer ============ */}
+          <footer className="footer-cute" style={{ position: 'relative', zIndex: 1 }}>
+            <p style={{ fontSize: '1rem' }}>
+              🍦 Vibe Coding 冰雪学院 · 让每个小朋友都能成为创造者 · 2024 ⭐
+            </p>
+          </footer>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
